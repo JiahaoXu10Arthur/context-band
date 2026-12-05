@@ -63,6 +63,34 @@ test('without a first-party credential the band shows the context alone', async 
   expect((await ui.find({ type: 'Text' }))?.text).toBe('Context 25%')
 })
 
+test('the context is counted up to the auto-compact window, not the model window', { options: { tokens: true, autocompact: true, models: false } }, async ($, on) => {
+  subscribed(on)
+  const context = { window: 1_000_000, tokens: 236_000, percent: 24 }
+  on('session.usage', () => ({
+    value: {
+      startedAt: NOW,
+      context: { ...context, breakdown: { rawMaxTokens: 400_000, autocompactSource: 'settings' } },
+      rateLimits: [],
+    },
+  }))
+
+  await $.session.measure({ context, rateLimits: [], changed: ['context'] })
+
+  const ui = await $.ui.mount({ plugin: 'context-band', surface: 'desktop', ...BAND })
+  expect((await ui.find({ type: 'Text' }))?.text).toBe('Context 59% (236k/400k)')
+})
+
+test('without the auto-compact option the context is counted up to the model window', { options: { tokens: true, models: false } }, async ($, on) => {
+  subscribed(on)
+  const context = { window: 1_000_000, tokens: 236_000, percent: 24 }
+  on('session.usage', () => { throw new Error('must not be called') })
+
+  await $.session.measure({ context, rateLimits: [], changed: ['context'] })
+
+  const ui = await $.ui.mount({ plugin: 'context-band', surface: 'desktop', ...BAND })
+  expect((await ui.find({ type: 'Text' }))?.text).toBe('Context 24% (236k/1M)')
+})
+
 const ALL_ON = Object.fromEntries(
   ['model', 'folder', 'branch', 'context', 'tokens', 'session', 'weekly', 'resets', 'models', 'cost', 'turns', 'duration', 'clock']
     .map(k => [k, true]),
