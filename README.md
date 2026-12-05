@@ -41,7 +41,7 @@ Every part of the line is a switch. Open `/config` and look for the rows under `
 | Working folder | the name of the working directory | off |
 | Git branch | the checked-out branch, `folder (branch)` when both are on | off |
 | Context window fill | `Context 27%` | on |
-| Context tokens | `(54k/200k)` after the context percentage | off |
+| Context tokens | `(54K/200K)` after the context percentage | off |
 | 5-hour window | `Session 25%` | on |
 | 7-day window | `Weekly 33%` | on |
 | Reset countdowns | `(2hr 15m)` after each window, per-model ones included | on |
