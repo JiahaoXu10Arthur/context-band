@@ -87,7 +87,7 @@ test('with every part on the band shows them all in order', { options: ALL_ON },
 
   const ui = await $.ui.mount({ plugin: 'context-band', surface: 'terminal', ...BAND })
   expect((await ui.find({ type: 'Text' }))?.text).toBe(
-    'Fable 5.1 · context-band (main) · Context 14% (140k/1M) · Session 17% (2hr 15m) · Weekly 31% (3d 5hr) · Fable 35% (6d 4hr) · $1.23 · 12 turns · Elapsed 1hr 15m · 22:30',
+    'Fable 5.1 · context-band (main) · Context 14% (140K/1M) · Session 17% (2hr 15m) · Weekly 31% (3d 5hr) · Fable 35% (6d 4hr) · $1.23 · 12 turns · Elapsed 1hr 15m · 22:30',
   )
 })
 

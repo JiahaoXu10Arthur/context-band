@@ -32,7 +32,7 @@
     "tokens": {
       "type": "boolean",
       "title": "Context tokens",
-      "description": "Tokens used over the window size beside the context percentage, like 54k/200k",
+      "description": "Tokens used over the window size beside the context percentage, like 54K/200K",
       "default": false
     },
     "session": {
