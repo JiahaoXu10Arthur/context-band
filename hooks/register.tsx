@@ -19,11 +19,12 @@ const MODELS_EVERY = 5 * MINUTE
 const MODELS_RETRY = MINUTE
 const MODELS_SOON = 10_000
 
-// Every part of the line, in the order it is drawn. Each is a boolean field of
+// Every part of the line, in the order it is drawn, and `autocompact`, the
+// switch for what the context is measured against. Each is a boolean field of
 // the manifest's userConfig: a row in /config, and a screen at install time.
 const PARTS = [
   'model', 'folder', 'branch',
-  'context', 'tokens', 'session', 'weekly', 'resets', 'models',
+  'context', 'tokens', 'autocompact', 'session', 'weekly', 'resets', 'models',
   'cost', 'turns', 'duration', 'clock',
 ] as const
 type Part = (typeof PARTS)[number]
@@ -144,17 +145,32 @@ async function gitBranch($: EngineInterface, cwd: string): Promise<string | null
 
 type Reading = { context: SessionContextUsage; rateLimits: SessionRateLimit[]; cost?: SessionCost }
 
+// With `autocompact` on, the context is measured against the size the session
+// compacts at: the auto-compact window when one is set (`/autocompact`, the settings, the
+// environment), the model's own window otherwise. Only the breakdown knows it
+// (`rawMaxTokens`); `context.window` is always the model's. Falls back to the
+// model's window when the breakdown is not available.
+async function contextFigures($: EngineInterface, show: Show, c: SessionContextUsage): Promise<Figures['context']> {
+  const tokens = c.tokens ?? null
+  let window: number | null = c.window ?? null
+  if (!(show.context && show.autocompact)) return { percent: c.percent ?? null, tokens, window }
+  try {
+    const size = (await $.session.usage({ breakdown: 'summary' })).context.breakdown?.rawMaxTokens
+    if (size !== undefined && size > 0) window = size
+  } catch {
+    // no breakdown: the model's window stands
+  }
+  const percent = tokens !== null && window !== null && window > 0 ? Math.round((tokens / window) * 100) : (c.percent ?? null)
+  return { percent, tokens, window }
+}
+
 async function measure($: EngineInterface, show: Show, u: Reading) {
   const cwd = show.folder || show.branch ? await $.session.cwd() : null
   const now = await $.clock.now()
   const next: Figures = {
     now,
     startedAt: show.duration ? (await $.session.usage()).startedAt : null,
-    context: {
-      percent: u.context.percent ?? null,
-      tokens: u.context.tokens ?? null,
-      window: u.context.window ?? null,
-    },
+    context: await contextFigures($, show, u.context),
     limits: u.rateLimits.map(r => ({ kind: r.kind, percentUsed: r.percentUsed, resetsAt: r.resetsAt ?? null })),
     models: show.models ? await modelWindowsCached($, now) : [],
     costUsd: u.cost?.usd ?? null,

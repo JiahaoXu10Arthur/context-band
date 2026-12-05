@@ -35,6 +35,12 @@
       "description": "Tokens used over the window size beside the context percentage, like 54k/200k",
       "default": false
     },
+    "autocompact": {
+      "type": "boolean",
+      "title": "Count to auto-compact",
+      "description": "Measure the context against the auto-compact window (/autocompact) instead of the model's maximum",
+      "default": false
+    },
     "session": {
       "type": "boolean",
       "title": "5-hour window",

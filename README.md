@@ -42,6 +42,7 @@ Every part of the line is a switch. Open `/config` and look for the rows under `
 | Git branch | the checked-out branch, `folder (branch)` when both are on | off |
 | Context window fill | `Context 27%` | on |
 | Context tokens | `(54k/200k)` after the context percentage | off |
+| Count to auto-compact | the context percentage and tokens count up to the auto-compact window (`/autocompact`) instead of the model's maximum, like `59% (236k/400k)` instead of `23% (236k/1M)` | off |
 | 5-hour window | `Session 25%` | on |
 | 7-day window | `Weekly 33%` | on |
 | Reset countdowns | `(2hr 15m)` after each window, per-model ones included | on |
